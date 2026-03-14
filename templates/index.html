@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — InvoiceFlow{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block topbar_actions %}
+  <a href="{{ url_for('new_invoice') }}" class="btn btn-primary">＋ New Invoice</a>
+{% endblock %}
+
+{% block content %}
+<!-- Stats row -->
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-value">{{ invoice_count }}</div>
+    <div class="stat-label">Total Invoices</div>
+  </div>
+  <div class="stat-card stat-card--green">
+    <div class="stat-value">{{ total_paid | currency }}</div>
+    <div class="stat-label">Total Paid</div>
+  </div>
+  <div class="stat-card stat-card--indigo">
+    <div class="stat-value">{{ total_outstanding | currency }}</div>
+    <div class="stat-label">Outstanding</div>
+  </div>
+</div>
+
+<!-- Invoice table -->
+<div class="card">
+  <div class="card-header">
+    <h2 class="card-title">All Invoices</h2>
+  </div>
+
+  {% if invoices %}
+  <div class="table-wrapper">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Invoice #</th>
+          <th>Client</th>
+          <th>Issue Date</th>
+          <th>Due Date</th>
+          <th>Amount</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for inv in invoices %}
+        <tr>
+          <td><a href="{{ url_for('view_invoice', invoice_id=inv.id) }}" class="link-mono">{{ inv.invoice_number }}</a></td>
+          <td>
+            <div class="client-name">{{ inv.client_name }}</div>
+            <div class="client-email">{{ inv.client_email }}</div>
+          </td>
+          <td class="text-muted">{{ inv.issue_date }}</td>
+          <td class="text-muted">{{ inv.due_date }}</td>
+          <td class="text-bold">{{ inv.total | currency }}</td>
+          <td><span class="badge {{ inv.status | status_badge }}">{{ inv.status | upper }}</span></td>
+          <td class="actions-cell">
+            <a href="{{ url_for('view_invoice', invoice_id=inv.id) }}" class="btn-icon" title="View">👁</a>
+            <a href="{{ url_for('edit_invoice', invoice_id=inv.id) }}" class="btn-icon" title="Edit">✎</a>
+            <a href="{{ url_for('download_pdf', invoice_id=inv.id) }}" class="btn-icon" title="Download PDF">⬇</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-icon">📄</div>
+    <p>No invoices yet.</p>
+    <a href="{{ url_for('new_invoice') }}" class="btn btn-primary">Create your first invoice</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
